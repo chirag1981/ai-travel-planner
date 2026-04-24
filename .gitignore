@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.venv/
+venv/
+
+# Streamlit
+.streamlit/
+
+# OS
+.DS_Store
+
+# Logs
+*.log
+
+# Excel / temp
+*.xlsx
+*.csv
+
+# PDF outputs (optional)
+*.pdf
+
+.env.*
