@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Too Many Requests (429) | AI Travel Agent{% endblock %}
+
+{% block content %}
+<div class="container" style="text-align: center; padding: var(--space-16) 0;">
+  <div style="font-size: 4rem; margin-bottom: var(--space-2);">⏳</div>
+  <h1 style="font-size: var(--font-size-hero); color: var(--color-warning); margin-bottom: var(--space-2);">429</h1>
+  <h2>Pace Your Journey</h2>
+  <p style="max-width: 480px; margin: var(--space-4) auto var(--space-8);">
+    You have reached the temporary rate limit for itinerary generations. Please wait a moment before sending another request.
+  </p>
+  <a href="{{ url_for('main.index') }}" class="btn btn-primary">
+    Back to Planner
+  </a>
+</div>
+{% endblock %}

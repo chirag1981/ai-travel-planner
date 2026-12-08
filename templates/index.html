@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}AI Travel Agent | Plan Your Dream Vacation{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- Hero Headline -->
+  <section class="hero-section">
+    <div class="badge-tag">
+      <span>✨ Multi-Agent AI Travel Architecture</span>
+    </div>
+    <h1 class="hero-title">
+      Your Next Journey, <span class="text-gradient">Intelligently Orchestrated</span>
+    </h1>
+    <p class="hero-subtitle">
+      Generate custom day-by-day itineraries with verified driving routes, cultural highlights, live budget estimates, and one-click PDF and Calendar exports.
+    </p>
+
+    <!-- Quick Destination Inspiration Chips -->
+    <div style="display: flex; gap: var(--space-2); justify-content: center; flex-wrap: wrap; margin-top: var(--space-5);">
+      <span style="font-size: var(--font-size-xs); font-weight: 600; color: var(--text-muted); align-self: center;">Popular:</span>
+      <button type="button" class="btn btn-sm btn-outline preset-chip" data-dest="GOA" data-origin="MUMBAI" data-days="4">Goa (4D)</button>
+      <button type="button" class="btn btn-sm btn-outline preset-chip" data-dest="UDAIPUR" data-origin="SURAT" data-days="3">Udaipur (3D)</button>
+      <button type="button" class="btn btn-sm btn-outline preset-chip" data-dest="JAIPUR" data-origin="DELHI" data-days="3">Jaipur (3D)</button>
+      <button type="button" class="btn btn-sm btn-outline preset-chip" data-dest="KERALA" data-origin="BANGALORE" data-days="6">Kerala (6D)</button>
+      <button type="button" class="btn btn-sm btn-outline preset-chip" data-dest="PARIS" data-origin="LONDON" data-days="4">Paris (4D)</button>
+      <button type="button" class="btn btn-sm btn-outline preset-chip" data-dest="TOKYO" data-origin="" data-days="5">Tokyo (5D)</button>
+    </div>
+  </section>
+
+  <!-- Bento Grid: Main Planner + Companion Widgets -->
+  <div class="bento-grid">
+
+    <!-- Left / Center: Travel Form Card -->
+    <div class="c-card c-card--glass c-card--elevated col-span-8">
+      <div style="margin-bottom: var(--space-5);">
+        <h2>Configure Your Journey</h2>
+        <p>Enter your travel parameters below. City names and travel codes are automatically normalized for precision.</p>
+      </div>
+
+      <form id="tripPlannerForm" method="POST" action="{{ url_for('main.index') }}" novalidate>
+        {{ form.hidden_tag() }}
+
+        <!-- Origin & Primary Destination -->
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="origin">{{ form.origin.label.text }}</label>
+            {{ form.origin(id="origin") }}
+            <div class="input-hint">Your departure city or home base.</div>
+            {% for error in form.origin.errors %}
+              <div style="color: var(--color-danger); font-size: var(--font-size-xs); margin-top: 4px;">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="destination">{{ form.destination.label.text }} *</label>
+            {{ form.destination(id="destination") }}
+            <div class="input-hint">Primary vacation hub or region.</div>
+            {% for error in form.destination.errors %}
+              <div style="color: var(--color-danger); font-size: var(--font-size-xs); margin-top: 4px;">{{ error }}</div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Multi-City Stops -->
+        <div class="form-group">
+          <label class="form-label" for="stops">{{ form.stops.label.text }}</label>
+          {{ form.stops(id="stops") }}
+          <div class="input-hint">Optional: Intermediate towns or excursion points, separated by commas.</div>
+          {% for error in form.stops.errors %}
+            <div style="color: var(--color-danger); font-size: var(--font-size-xs); margin-top: 4px;">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <!-- Duration, Budget, Travel Style -->
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label class="form-label" for="duration">{{ form.duration.label.text }} *</label>
+            {{ form.duration(id="duration") }}
+            {% for error in form.duration.errors %}
+              <div style="color: var(--color-danger); font-size: var(--font-size-xs); margin-top: 4px;">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="budget_tier">{{ form.budget_tier.label.text }}</label>
+            {{ form.budget_tier(id="budget_tier") }}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="travel_style">{{ form.travel_style.label.text }}</label>
+            {{ form.travel_style(id="travel_style") }}
+          </div>
+        </div>
+
+        <!-- Start Date, Travelers, Currency -->
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label class="form-label" for="start_date">{{ form.start_date.label.text }}</label>
+            {{ form.start_date(id="start_date") }}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="travelers">{{ form.travelers.label.text }}</label>
+            {{ form.travelers(id="travelers") }}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="currency">{{ form.currency.label.text }}</label>
+            {{ form.currency(id="currency") }}
+          </div>
+        </div>
+
+        <!-- Transport Mode & Model Provider -->
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="transport_mode">{{ form.transport_mode.label.text }}</label>
+            {{ form.transport_mode(id="transport_mode") }}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="model_provider">{{ form.model_provider.label.text }}</label>
+            {{ form.model_provider(id="model_provider") }}
+          </div>
+        </div>
+
+        <!-- Custom Interests -->
+        <div class="form-group">
+          <label class="form-label" for="custom_interests">{{ form.custom_interests.label.text }}</label>
+          {{ form.custom_interests(id="custom_interests") }}
+          <div class="input-hint">Specify dietary preferences, kids, adventure activities, or heritage focus.</div>
+        </div>
+
+        <!-- Submit Button -->
+        <div style="margin-top: var(--space-6);">
+          {{ form.submit(id="btnSubmitPlan", class="btn btn-primary btn-block") }}
+        </div>
+      </form>
+    </div>
+
+    <!-- Right Side: Fast Distance Tool, Recent Trips & Capabilities -->
+    <div class="col-span-4" style="display: flex; flex-direction: column; gap: var(--space-6);">
+
+      {% if recent_trips %}
+      <!-- Recent Saved Trips -->
+      <div class="c-card c-card--elevated">
+        <h3 style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3);">
+          <svg class="icon-svg icon-svg--lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Recent Itineraries
+        </h3>
+        <div class="recent-trip-list">
+          {% for rt in recent_trips %}
+            <a href="{{ url_for('main.itinerary_by_id', trip_id=rt.id) }}" class="recent-trip-item">
+              <span>
+                <strong>{{ rt.destination.title() }}</strong>
+                {% if rt.origin %} <span style="color: var(--text-subtle);">from {{ rt.origin.title() }}</span>{% endif %}
+              </span>
+              <span class="day-badge">{{ rt.duration_days }}D &bull; {{ rt.currency }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Quick Distance Calculator Card -->
+      <div class="c-card c-card--elevated">
+        <h3 style="display: flex; align-items: center; gap: var(--space-2);">
+          <svg class="icon-svg icon-svg--lg" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Quick Distance Tool
+        </h3>
+        <p style="font-size: var(--font-size-sm);">Instant driving distance lookup powered by OSRM and geocoding cache.</p>
+        
+        <div class="form-group" style="margin-bottom: var(--space-3);">
+          <label class="form-label" for="distCityA">From City</label>
+          <input type="text" id="distCityA" class="form-control uppercase-input" placeholder="E.G. DELHI">
+        </div>
+        <div class="form-group" style="margin-bottom: var(--space-4);">
+          <label class="form-label" for="distCityB">To City</label>
+          <input type="text" id="distCityB" class="form-control uppercase-input" placeholder="E.G. AGRA">
+        </div>
+        <button type="button" id="calcDistBtn" class="btn btn-sm btn-secondary btn-block">
+          Calculate Driving Distance
+        </button>
+        <div id="distResult" style="margin-top: var(--space-3); font-size: var(--font-size-sm); color: var(--color-accent);"></div>
+      </div>
+
+      <!-- Capability Highlights -->
+      <div class="c-card">
+        <h4 style="color: var(--color-primary); margin-bottom: var(--space-3);">Platform Capabilities</h4>
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: var(--space-3); font-size: var(--font-size-sm); color: var(--text-muted);">
+          <li style="display: flex; gap: var(--space-2); align-items: flex-start;">
+            <svg class="icon-svg" style="color: var(--color-primary); margin-top: 2px;" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <div><strong>Verified Places:</strong> Real landmarks, dining spots &amp; bazaars via AI + OpenStreetMap/Wikipedia.</div>
+          </li>
+          <li style="display: flex; gap: var(--space-2); align-items: flex-start;">
+            <svg class="icon-svg" style="color: var(--color-accent); margin-top: 2px;" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/></svg>
+            <div><strong>Interactive Route Map:</strong> OSRM route optimization with visual daily pins.</div>
+          </li>
+          <li style="display: flex; gap: var(--space-2); align-items: flex-start;">
+            <svg class="icon-svg" style="color: var(--color-success); margin-top: 2px;" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <div><strong>Multi-Currency Budgets:</strong> Scaled by traveler count, tier &amp; optional live pricing.</div>
+          </li>
+          <li style="display: flex; gap: var(--space-2); align-items: flex-start;">
+            <svg class="icon-svg" style="color: var(--color-info); margin-top: 2px;" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <div><strong>Instant Export:</strong> Download print-ready PDF or Apple/Google Calendar (.ics).</div>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Loading Overlay during AI Generation -->
+<div id="loadingOverlay" class="loading-overlay">
+  <div class="spinner-warm"></div>
+  <div class="loading-text">Designing Your Travel Experience...</div>
+  <div id="loadingStep" class="loading-subtext">Optimizing route &amp; checking itinerary cache...</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/planner.js') }}"></script>
+{% endblock %}

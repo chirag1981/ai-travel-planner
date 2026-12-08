@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI Travel Agent - Curate personalized day-by-day travel itineraries, route optimizations, and downloadable PDF & Calendar schedules powered by Multi-Agent AI.">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}AI Travel Agent | Curated Multi-Agent Journeys{% endblock %}</title>
+
+  <!-- Google Fonts: Fraunces & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="{{ url_for('main.index') }}" class="brand-link" id="navBrand">
+        <div class="brand-icon">✈</div>
+        <span>AI Travel Agent</span>
+      </a>
+
+      <nav aria-label="Main Navigation">
+        <ul class="nav-links">
+          <li><a href="{{ url_for('main.index') }}" class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}">Plan Trip</a></li>
+          <li><a href="{{ url_for('main.itinerary') }}" class="nav-link {% if request.endpoint == 'main.itinerary' %}active{% endif %}">Current Itinerary</a></li>
+          <li><a href="{{ url_for('main.about') }}" class="nav-link {% if request.endpoint == 'main.about' %}active{% endif %}">Architecture</a></li>
+          <li>
+            <button id="themeToggle" class="theme-toggle-btn" type="button" aria-label="Toggle Theme">
+              ☀️ Light
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Flash Message Banners -->
+  <div class="container" style="padding-top: var(--space-4);">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible" role="alert">
+            <span>{{ message }}</span>
+            <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;color:inherit;cursor:pointer;font-size:1.2rem;" aria-label="Close">&times;</button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- Main Body Content -->
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p style="margin-bottom: var(--space-1); font-weight: 600; color: var(--text-main);">
+        AI Travel Agent &copy; {{ current_year }} • Built with Python Flask & Multi-Agent Intelligence
+      </p>
+      <p style="font-size: var(--font-size-xs); color: var(--text-subtle);">
+        Powered by Agno, Google Gemini, OpenAI, SerpAPI & ReportLab • Warm Sunset Design System
+      </p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}System Architecture | AI Travel Agent{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 960px;">
+
+  <div class="hero-section" style="padding-bottom: var(--space-6);">
+    <div class="badge-tag">
+      <span>⚙️ Technical Specification</span>
+    </div>
+    <h1 class="hero-title">Multi-Agent System Architecture</h1>
+    <p class="hero-subtitle">
+      How three specialized AI agents cooperate with real-world geographic data, live travel APIs, and deterministic fallback pipelines.
+    </p>
+  </div>
+
+  <!-- Architecture Bento Cards -->
+  <div style="display: flex; flex-direction: column; gap: var(--space-6);">
+
+    <div class="c-card c-card--glass c-card--elevated">
+      <h3>The Multi-Agent Team (Agno Framework)</h3>
+      <p>
+        The system models travel planning not as a monolithic prompt, but as a coordinated pipeline of three specialized autonomous agents:
+      </p>
+
+      <div class="bento-grid" style="margin-top: var(--space-4);">
+        <div class="c-card col-span-4" style="background: var(--bg-surface-elevated);">
+          <div style="font-size: 1.5rem; margin-bottom: var(--space-2);">🔍</div>
+          <h4>1. Destination Researcher</h4>
+          <p style="font-size: var(--font-size-sm); margin-bottom: 0;">
+            Queries SerpAPI Google Search to discover current tourist attractions, historical landmarks, food specialties, and regional etiquette.
+          </p>
+        </div>
+
+        <div class="c-card col-span-4" style="background: var(--bg-surface-elevated);">
+          <div style="font-size: 1.5rem; margin-bottom: var(--space-2);">🗺️</div>
+          <h4>2. Senior Travel Architect</h4>
+          <p style="font-size: var(--font-size-sm); margin-bottom: 0;">
+            Takes researcher insights and traveler preferences to structure realistic day-by-day itineraries with travel durations and Pydantic validation.
+          </p>
+        </div>
+
+        <div class="c-card col-span-4" style="background: var(--bg-surface-elevated);">
+          <div style="font-size: 1.5rem; margin-bottom: var(--space-2);">💰</div>
+          <h4>3. Travel Budget Analyst</h4>
+          <p style="font-size: var(--font-size-sm); margin-bottom: 0;">
+            Queries Google Hotels & Google Flights via SerpAPI, calculating real-world lodging, airfare, fuel, and meal budgets for two persons.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="c-card">
+      <h3>Geographic & Route Optimization Pipeline</h3>
+      <p>
+        Travel itineraries require accurate physical routes rather than straight-line guesses:
+      </p>
+      <ul style="padding-left: var(--space-6); font-size: var(--font-size-sm); color: var(--text-muted); display: flex; flex-direction: column; gap: var(--space-2);">
+        <li><strong>OpenStreetMap Nominatim:</strong> Geocodes origins and stopovers with parallel thread pooling and local disk caching in <code>.cache/</code>.</li>
+        <li><strong>OSRM Table API:</strong> Computes high-performance NxN batch driving distance matrices in a single network round-trip.</li>
+        <li><strong>Greedy TSP Solver:</strong> Reorders multi-city stops to minimize backtracking and road fatigue.</li>
+        <li><strong>Haversine Curvature Fallback:</strong> If OSRM routing is unreachable, computes great-circle distance with a road curvature factor (1.3x).</li>
+      </ul>
+    </div>
+
+    <div class="c-card">
+      <h3>Flask Application Standards & Security Hardening</h3>
+      <p>
+        Built with strict Python Flask security and architectural standards:
+      </p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-top: var(--space-3); font-size: var(--font-size-sm);">
+        <div>
+          <strong style="color: var(--color-primary);">🔒 Security Hardening</strong>
+          <ul style="padding-left: var(--space-4); color: var(--text-muted); margin-top: var(--space-2);">
+            <li>Flask-WTF CSRF protection on all forms & AJAX</li>
+            <li>Flask-Limiter rate limiting on generation & distance APIs</li>
+            <li>Flask-Talisman Content Security Policy (CSP)</li>
+            <li>HTTP-Only, SameSite session cookies</li>
+          </ul>
+        </div>
+        <div>
+          <strong style="color: var(--color-accent);">🔤 Data Normalization</strong>
+          <ul style="padding-left: var(--space-4); color: var(--text-muted); margin-top: var(--space-2);">
+            <li>UPPERCASE normalization on key catalog metadata & locations</li>
+            <li>Formula injection neutralization for CSV & table cells</li>
+            <li>ReportLab publication-grade PDF compilation</li>
+            <li>RFC 5545 iCalendar standard (.ics) events</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

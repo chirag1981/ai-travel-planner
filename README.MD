@@ -1,62 +1,123 @@
-## 🛫 AI Travel Agent
+# AI Travel Agent
 
-This Streamlit app is an AI-powered travel Agent that generates personalized travel itineraries using OpenAI GPT-4o. It automates the process of researching, planning, and organizing your dream vacation, allowing you to explore exciting destinations with ease.
+A Flask-based travel planning portal that generates structured day-by-day itineraries with route optimization, interactive OpenStreetMap routing & place pins, local dining and shopping recommendations, multi-currency budget estimates, and print-ready PDF / Calendar (`.ics`) exports.
 
-### Features
-- Research and discover exciting travel destinations, activities, and accommodations
-- Customize your itinerary based on the number of days you want to travel
-- Utilize the power of GPT-4o to generate intelligent and personalized travel plans
-- Download your itinerary as a calendar (.ics) file to import into Google Calendar, Apple Calendar, or other calendar apps
+Works **with** an AI provider (`Gemini`, `OpenAI`, or `DeepSeek`) or **without any paid API keys** using the built-in **Wikipedia + OpenStreetMap (Overpass/Nominatim/OSRM)** fallback engine.
 
-### How to get Started?
+---
 
-1. Clone the GitHub repository
+## Key Features
+
+- **Single-Agent Structured Planning:** Uses `agno` with a unified `TripOutput` Pydantic schema (`DayPlan` + `CostEstimate`) to generate attractions, dining, shopping, cultural notes, and budgets in a single LLM call.
+- **Zero-API-Key Real-Places Fallback:** Automatically falls back to Wikipedia Geosearch, OpenStreetMap Overpass, and Nominatim when no AI key is configured or when an API quota/rate limit is hit.
+- **Interactive Route & POI Map:** Visualizes city stops, driving routes, and daily attractions, restaurants, and markets using **Leaflet.js** and OpenStreetMap tiles.
+- **SQLite Persistence & Shareable Links:** Saves itineraries in `.cache/trips.db` with shareable `/itinerary/<trip_id>` URLs, recent trip history, and TTL-based itinerary caching.
+- **Multi-Currency & Traveler Scaling:** Supports `start_date`, `travelers` (1–20), and `currency` (`INR`, `USD`, `EUR`, `GBP`) across the planner, UI, and budget tables.
+- **One-Click Exports:**
+  - **PDF:** Styled multi-day itinerary and expense breakdown via `ReportLab` (`/export/pdf`).
+  - **Calendar:** `.ics` schedule compatible with Google Calendar, Apple Calendar, and Outlook (`/export/ics`).
+- **Security Hardened:** CSRF protection (`Flask-WTF`), rate limiting (`Flask-Limiter`), and Content Security Policy headers (`Flask-Talisman`).
+
+---
+
+## Project Structure
+
+```text
+ai_travel_agent/
+├── run.py                      # Flask entry point
+├── requirements.txt            # Python dependencies
+├── .env.example                # Environment variable template
+├── app/
+│   ├── __init__.py             # Flask application factory
+│   ├── config.py               # Environment configs (dev/test/prod)
+│   ├── extensions.py           # CSRF, Limiter, Talisman instances
+│   ├── forms.py                # WTForms TripPlannerForm
+│   ├── security.py             # CSP & rate-limit error handlers
+│   ├── utils.py                # Normalization, Haversine, ICS helpers
+│   ├── routes/
+│   │   ├── main.py             # /, /itinerary, /itinerary/<trip_id>, /about
+│   │   ├── api.py              # /api/generate-plan, /api/optimize-route, /api/lookup-distance
+│   │   └── exports.py          # /export/pdf, /export/ics
+│   └── services/
+│       ├── ai_planner.py       # Single-agent AI pipeline + fallback engine
+│       ├── places_service.py   # Wikipedia + OpenStreetMap place discovery
+│       ├── geo_service.py      # Nominatim geocoding & OSRM distance matrix
+│       ├── search_service.py   # Optional SerpAPI hotel/flight lookup
+│       ├── trip_store.py       # SQLite trip persistence & itinerary cache
+│       └── export_service.py   # ReportLab PDF & ICS generators
+├── static/
+│   ├── css/                    # Design tokens (tokens.css) & styles (main.css)
+│   └── js/                     # Theme toggle & async planner handlers
+├── templates/                  # Jinja2 templates & error pages (404, 429, 500)
+└── tests/                      # Pytest suite
+```
+
+---
+
+## Quickstart
+
+### 1. Clone & Create a Virtual Environment
 
 ```bash
-git clone https://github.com/Shubhamsaboo/awesome-llm-apps.git
-cd awesome-llm-apps/ai_agent_tutorials/ai_travel_agent
+git clone https://github.com/chirag1981/ai-travel-planner.git
+cd ai-travel-planner
+python -m venv venv
 ```
-2. Install the required dependencies:
+
+Activate the environment:
+- **Windows (PowerShell):** `.\venv\Scripts\Activate.ps1`
+- **macOS / Linux:** `source venv/bin/activate`
+
+### 2. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
-3. Get your OpenAI API Key
 
-- Sign up for an [OpenAI account](https://platform.openai.com/) (or the LLM provider of your choice) and obtain your API key.
+### 3. Configure Environment Variables (Optional)
 
-4. Get your SerpAPI Key
+Copy `.env.example` to `.env` and add your keys if you want AI-curated prose or live hotel/flight pricing:
 
-- Sign up for an [SerpAPI account](https://serpapi.com/) and obtain your API key.
-
-5. Run the Streamlit App
 ```bash
-streamlit run travel_agent.py
+cp .env.example .env
 ```
 
-For local LLM usage (with Ollama):
+| Variable | Required? | Purpose |
+| :--- | :--- | :--- |
+| `AI_PROVIDER` | Optional | Default provider (`gemini`, `openai`, or `deepseek`) |
+| `GEMINI_API_KEY` | Optional | Google Gemini API key (e.g. `gemini-2.5-flash` free tier) |
+| `GEMINI_MODEL` | Optional | Gemini model ID (defaults to `gemini-2.5-flash`) |
+| `OPENAI_API_KEY` | Optional | OpenAI API key |
+| `DEEPSEEK_API_KEY` | Optional | DeepSeek API key |
+| `SERP_API_KEY` | Optional | Live Google Hotels & Flights pricing via SerpAPI |
+| `FLASK_SECRET_KEY` | Recommended | Flask session signing key |
+
+> **Note:** If no AI key is set, the app automatically runs on the free Wikipedia + OpenStreetMap fallback engine.
+
+### 4. Run the Application
+
 ```bash
-streamlit run local_travel_agent.py
+python run.py
 ```
 
-### How it Works?
+Open `http://127.0.0.1:5000` in your browser.
 
-The AI Travel Agent has two main components:
-- **Researcher:** Responsible for generating search terms based on the user's destination and travel duration, and searching the web for relevant activities and accommodations using SerpAPI.
-- **Planner:** Takes the research results and user preferences to generate a personalized draft itinerary that includes suggested activities, dining options, and accommodations.
+---
 
-### Using the Calendar Download Feature
+## Running Tests
 
-After generating your travel itinerary:
-1. Click the "Download Itinerary as Calendar (.ics)" button that appears next to the "Generate Itinerary" button
-2. Save the .ics file to your computer
-3. Import the file into your preferred calendar application (Google Calendar, Apple Calendar, Outlook, etc.)
-4. Each day of your itinerary will appear as an all-day event in your calendar
-5. The complete details for each day's activities are included in the event description
+```bash
+pytest -v
+```
 
-This feature makes it easy to keep track of your travel plans and have your itinerary available on all your devices, even offline.
+---
 
-### Local vs Cloud Version
+## API Endpoints
 
-- **travel_agent.py**: Uses OpenAI's GPT-4o for high-quality itineraries (requires OpenAI API key)
-- **local_travel_agent.py**: Uses Ollama for local LLM inference without sending data to external APIs (requires Ollama to be installed and running)
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `POST` | `/api/generate-plan` | Generate and persist a structured itinerary + budget |
+| `POST` | `/api/optimize-route` | Optimize multi-city stop order |
+| `POST` | `/api/lookup-distance` | Fast OSRM driving distance lookup between two cities |
+| `GET` | `/export/pdf` | Download current or `?trip_id=<id>` itinerary as PDF |
+| `GET` | `/export/ics` | Download current or `?trip_id=<id>` itinerary as `.ics` |

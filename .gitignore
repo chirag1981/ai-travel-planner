@@ -24,3 +24,8 @@ venv/
 *.pdf
 
 .env.*
+!.env.example
+
+# Local caches & SQLite trip store
+.cache/
+.pytest_cache/

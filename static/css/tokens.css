@@ -1,0 +1,133 @@
+/* ==========================================================================
+   WARM SUNSET / EARTHY EDITORIAL DESIGN TOKENS
+   Flask Application Design System
+   ========================================================================== */
+
+:root {
+  /* Brand Palettes - Warm Sunset / Terracotta / Amber */
+  --color-primary: #ea580c;
+  --color-primary-rgb: 234, 88, 12;
+  --color-primary-hover: #c2410c;
+  --color-primary-active: #9a3412;
+  --color-primary-light: rgba(234, 88, 12, 0.12);
+  --color-primary-subtle: rgba(234, 88, 12, 0.06);
+
+  --color-accent: #f59e0b;
+  --color-accent-rgb: 245, 158, 11;
+  --color-accent-hover: #d97706;
+  --color-accent-light: rgba(245, 158, 11, 0.14);
+
+  --color-terracotta: #c2410c;
+  --color-sand: #fbf7f2;
+  --color-clay: #78350f;
+
+  /* Semantic Feedback */
+  --color-success: #10b981;
+  --color-success-bg: rgba(16, 185, 129, 0.12);
+  --color-warning: #f59e0b;
+  --color-warning-bg: rgba(245, 158, 11, 0.12);
+  --color-danger: #ef4444;
+  --color-danger-bg: rgba(239, 68, 68, 0.12);
+  --color-info: #0284c7;
+  --color-info-bg: rgba(2, 132, 199, 0.12);
+
+  /* Dark Theme Surfaces (Default: Deep Earthy Espresso & Night Glow) */
+  --bg-app: #14110f;
+  --bg-app-radial: radial-gradient(circle at 80% -20%, rgba(234, 88, 12, 0.18), transparent 45%),
+                    radial-gradient(circle at 10% 40%, rgba(245, 158, 11, 0.08), transparent 50%),
+                    #14110f;
+  --bg-surface: #1e1916;
+  --bg-surface-elevated: #29221d;
+  --bg-surface-glass: rgba(30, 25, 22, 0.82);
+  --bg-input: #171310;
+
+  --border-subtle: rgba(234, 88, 12, 0.16);
+  --border-medium: rgba(234, 88, 12, 0.32);
+  --border-active: #ea580c;
+
+  --text-main: #fcf6f0;
+  --text-muted: #bdaea3;
+  --text-subtle: #8a786d;
+  --text-inverse: #14110f;
+
+  /* Typography Scale */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  --font-size-xs: 0.75rem;     /* 12px */
+  --font-size-sm: 0.875rem;    /* 14px */
+  --font-size-base: 1rem;      /* 16px */
+  --font-size-md: 1.125rem;    /* 18px */
+  --font-size-lg: 1.25rem;     /* 20px */
+  --font-size-xl: 1.5rem;      /* 24px */
+  --font-size-2xl: 2rem;       /* 32px */
+  --font-size-3xl: 2.75rem;    /* 44px */
+  --font-size-hero: 3.5rem;    /* 56px */
+
+  --line-height-tight: 1.15;
+  --line-height-snug: 1.3;
+  --line-height-base: 1.55;
+  --line-height-relaxed: 1.7;
+
+  /* 4px/8px Spatial Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Border Radii */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 9999px;
+
+  /* Shadows & Depth */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.45);
+  --shadow-glow: 0 0 35px rgba(234, 88, 12, 0.25);
+  --shadow-glow-amber: 0 0 35px rgba(245, 158, 11, 0.22);
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 240ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-smooth: 360ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Layout */
+  --container-max: 1280px;
+  --navbar-height: 72px;
+}
+
+/* Light Theme Mode */
+[data-theme="light"] {
+  --bg-app: #fcf9f5;
+  --bg-app-radial: radial-gradient(circle at 85% -10%, rgba(234, 88, 12, 0.08), transparent 40%),
+                    radial-gradient(circle at 10% 40%, rgba(245, 158, 11, 0.05), transparent 50%),
+                    #fcf9f5;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #f6efe7;
+  --bg-surface-glass: rgba(255, 255, 255, 0.88);
+  --bg-input: #ffffff;
+
+  --border-subtle: rgba(194, 65, 12, 0.14);
+  --border-medium: rgba(194, 65, 12, 0.28);
+  --border-active: #ea580c;
+
+  --text-main: #1f1814;
+  --text-muted: #69574c;
+  --text-subtle: #968376;
+  --text-inverse: #fcf9f5;
+
+  --shadow-sm: 0 2px 8px rgba(35, 20, 10, 0.05);
+  --shadow-md: 0 10px 30px rgba(35, 20, 10, 0.08);
+  --shadow-lg: 0 20px 45px rgba(35, 20, 10, 0.12);
+}

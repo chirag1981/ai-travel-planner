@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+
+{% block title %}Itinerary: {{ trip.destination_display or trip.destination }} | AI Travel Agent{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- Itinerary Header Banner -->
+  <div class="c-card c-card--elevated" style="margin-bottom: var(--space-8); background: linear-gradient(135deg, rgba(234, 88, 12, 0.08), rgba(245, 158, 11, 0.04));">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--space-4);">
+      <div>
+        <div class="badge-tag">
+          <svg class="icon-svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Curated Travel Plan</span>
+        </div>
+        <h1 style="margin-bottom: var(--space-2);">
+          {{ trip.destination_display or trip.destination }}
+          <span style="font-size: 1.5rem; font-weight: 400; color: var(--text-muted);">({{ trip.duration_days }} Days)</span>
+        </h1>
+        <p style="margin-bottom: var(--space-2);">
+          {% if trip.origin %}
+            <strong>Departure:</strong> {{ trip.origin_display or trip.origin }} &bull;
+          {% endif %}
+          <strong>Route:</strong> {{ trip.route_str }}
+          {% if trip.start_date %} &bull; <strong>Starts:</strong> {{ trip.start_date }}{% endif %}
+        </p>
+        <div style="display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-3);">
+          <span class="day-badge">{{ trip.budget_tier }} TIER</span>
+          <span class="day-badge" style="background: var(--color-accent-light); color: var(--color-accent);">{{ trip.travel_style }} PACE</span>
+          <span class="day-badge" style="background: var(--color-info-bg); color: var(--color-info);">{{ trip.transport_mode }}</span>
+          <span class="day-badge">{{ trip.travelers or 2 }} TRAVELER(S)</span>
+          {% if trip.total_distance_km > 0 %}
+            <span class="day-badge" style="background: var(--color-success-bg); color: var(--color-success);">~{{ trip.total_distance_km }} KM TOTAL</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Export Action Toolbar -->
+      <div style="display: flex; gap: var(--space-3); flex-wrap: wrap;">
+        <a href="{{ url_for('exports.export_pdf', trip_id=trip.trip_id) if trip.trip_id else url_for('exports.export_pdf') }}" class="btn btn-primary" id="btnDownloadPdf">
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Download PDF
+        </a>
+        <a href="{{ url_for('exports.export_ics', trip_id=trip.trip_id) if trip.trip_id else url_for('exports.export_ics') }}" class="btn btn-secondary" id="btnDownloadIcs">
+          <svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Add to Calendar (.ics)
+        </a>
+        {% if trip.trip_id %}
+          <button type="button" id="btnCopyShareLink" class="btn btn-outline">
+            <svg class="icon-svg" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            Copy Share Link
+          </button>
+        {% endif %}
+        <a href="{{ url_for('main.index') }}" class="btn btn-outline">
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Edit Trip
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {% if trip.ai_warning %}
+    <div class="warning-banner" role="status">
+      <svg class="icon-svg icon-svg--lg" style="color: var(--color-accent);" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <div><strong>Note:</strong> {{ trip.ai_warning }}</div>
+    </div>
+  {% endif %}
+
+  <!-- Interactive Route & POI Map (shown when coordinates exist) -->
+  <div id="mapCard" class="c-card c-card--elevated" style="margin-bottom: var(--space-8); display: none;">
+    <h3 style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3);">
+      <svg class="icon-svg icon-svg--lg" style="color: var(--color-primary);" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/></svg>
+      Interactive Route &amp; Places Map
+    </h3>
+    <div id="itineraryMap" class="itinerary-map" style="margin-bottom: 0;"></div>
+  </div>
+
+  <!-- Layout: Timeline on Left, Budget & Notes on Right -->
+  <div class="bento-grid" style="margin-top: 0;">
+
+    <!-- Left Column: Day-by-Day Timeline -->
+    <div class="col-span-8">
+      <h2 style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4);">
+        <svg class="icon-svg icon-svg--lg" style="color: var(--color-primary);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Daily Itinerary Timeline
+      </h2>
+
+      <div class="timeline">
+        {% for day in trip.structured_plan.days %}
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-card">
+
+              <div class="timeline-header">
+                <h3>{{ day.title }}</h3>
+                <span class="day-badge">
+                  Day {{ day.day }}{% if day.date_label %} &bull; {{ day.date_label }}{% endif %}
+                </span>
+              </div>
+
+              {% if day.inter_city %}
+                <div class="transit-banner">
+                  <svg class="icon-svg" style="color: var(--color-primary);" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+                  <div><strong>Transit Route:</strong> {{ day.inter_city }}</div>
+                </div>
+              {% endif %}
+
+              <!-- Must Visit Highlights -->
+              {% if day.must_visit %}
+                <div style="margin-bottom: var(--space-4);">
+                  <h4 class="section-label section-label--accent">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    Key Highlights
+                  </h4>
+                  {% for place in day.must_visit %}
+                    <div class="place-card">
+                      <div class="place-title-row">
+                        <span class="place-name">{{ place.name }}</span>
+                        <div class="place-meta">
+                          {% if place.distance %}<span>{{ place.distance }}</span>{% endif %}
+                          {% if place.drive_time %}<span>&bull; {{ place.drive_time }}</span>{% endif %}
+                          {% if place.explore_time %}<span>&bull; {{ place.explore_time }}</span>{% endif %}
+                        </div>
+                      </div>
+                      <p style="margin-bottom: 0; font-size: var(--font-size-sm); color: var(--text-muted);">
+                        {{ place.description }}
+                      </p>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              <!-- Optional Places -->
+              {% if day.optional %}
+                <div style="margin-bottom: var(--space-4);">
+                  <h4 class="section-label section-label--muted">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    If Time Permits
+                  </h4>
+                  {% for place in day.optional %}
+                    <div class="place-card" style="border-style: dashed;">
+                      <div class="place-title-row">
+                        <span class="place-name" style="font-weight: 500;">{{ place.name }}</span>
+                        {% if place.distance %}<span class="place-meta">{{ place.distance }}</span>{% endif %}
+                      </div>
+                      <p style="margin-bottom: 0; font-size: var(--font-size-sm); color: var(--text-subtle);">
+                        {{ place.description }}
+                      </p>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              <!-- Best Places to Eat -->
+              {% if day.dining %}
+                <div style="margin-bottom: var(--space-4);">
+                  <h4 class="section-label section-label--primary">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+                    Best Places to Eat
+                  </h4>
+                  {% for place in day.dining %}
+                    <div class="place-card">
+                      <div class="place-title-row">
+                        <span class="place-name">{{ place.name }}</span>
+                        {% if place.distance %}<span class="place-meta">{{ place.distance }}</span>{% endif %}
+                      </div>
+                      <p style="margin-bottom: 0; font-size: var(--font-size-sm); color: var(--text-muted);">
+                        {{ place.description }}
+                      </p>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              <!-- Shopping & Local Bazaars -->
+              {% if day.shopping %}
+                <div style="margin-bottom: var(--space-4);">
+                  <h4 class="section-label section-label--info">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                    Shopping &amp; Local Bazaars
+                  </h4>
+                  {% for place in day.shopping %}
+                    <div class="place-card">
+                      <div class="place-title-row">
+                        <span class="place-name">{{ place.name }}</span>
+                        {% if place.distance %}<span class="place-meta">{{ place.distance }}</span>{% endif %}
+                      </div>
+                      <p style="margin-bottom: 0; font-size: var(--font-size-sm); color: var(--text-muted);">
+                        {{ place.description }}
+                      </p>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              <!-- Daily Cultural & Dining Notes -->
+              {% if day.notes %}
+                <div class="notes-box">
+                  <div class="section-label section-label--primary" style="margin-bottom: var(--space-1);">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    Local Tips &amp; Cultural Notes
+                  </div>
+                  <ul style="padding-left: var(--space-4); font-size: var(--font-size-sm); color: var(--text-muted);">
+                    {% for note in day.notes %}
+                      <li>{{ note }}</li>
+                    {% endfor %}
+                  </ul>
+                </div>
+              {% endif %}
+
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Right Column: Budget Breakdown & Fast Actions -->
+    <div class="col-span-4" style="display: flex; flex-direction: column; gap: var(--space-6);">
+
+      <!-- Budget Card -->
+      <div class="c-card c-card--glass c-card--elevated" style="position: sticky; top: calc(var(--navbar-height) + var(--space-4));">
+        <h3 style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-1);">
+          <svg class="icon-svg icon-svg--lg" style="color: var(--color-accent);" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Estimated Trip Expenses
+        </h3>
+        <p style="font-size: var(--font-size-xs); color: var(--text-subtle); margin-bottom: var(--space-4);">
+          Breakdown tailored for {{ trip.travelers or 2 }} traveler(s) ({{ trip.currency or 'INR' }}).
+        </p>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Details</th>
+                <th style="text-align: right;">Cost</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in trip.cost_estimate['items'] %}
+                <tr>
+                  <td><strong>{{ item.category }}</strong></td>
+                  <td style="color: var(--text-subtle); font-size: var(--font-size-xs);">{{ item.breakdown }}</td>
+                  <td style="text-align: right; font-weight: 600; color: var(--color-primary);">{{ item.total }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: baseline;">
+          <span style="font-weight: 700; color: var(--text-main);">Grand Total</span>
+          <span style="font-size: var(--font-size-lg); font-weight: 800; color: var(--color-accent);">{{ trip.cost_estimate.total }}</span>
+        </div>
+
+        <div style="margin-top: var(--space-6); display: flex; flex-direction: column; gap: var(--space-2);">
+          <a href="{{ url_for('exports.export_pdf', trip_id=trip.trip_id) if trip.trip_id else url_for('exports.export_pdf') }}" class="btn btn-primary btn-block">
+            Download Printable PDF
+          </a>
+          <a href="{{ url_for('exports.export_ics', trip_id=trip.trip_id) if trip.trip_id else url_for('exports.export_ics') }}" class="btn btn-secondary btn-block">
+            Export to Google / Apple Calendar
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const shareBtn = document.getElementById("btnCopyShareLink");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        const orig = shareBtn.textContent.trim();
+        shareBtn.textContent = "Link Copied!";
+        setTimeout(() => { shareBtn.textContent = orig; }, 2000);
+      } catch (e) { /* ignore clipboard denial */ }
+    });
+  }
+
+  const cityCoords = {{ (trip.city_coords or []) | tojson }};
+  const daysData = {{ trip.structured_plan.days | tojson }};
+  const points = [];
+
+  cityCoords.forEach((c) => {
+    if (c.lat && c.lon) points.push({ lat: c.lat, lon: c.lon, label: c.name, kind: "city" });
+  });
+
+  daysData.forEach((d) => {
+    ["must_visit", "dining", "shopping"].forEach((cat) => {
+      (d[cat] || []).forEach((p) => {
+        if (p.lat && p.lon) {
+          points.push({ lat: p.lat, lon: p.lon, label: `${p.name} (Day ${d.day})`, kind: cat });
+        }
+      });
+    });
+  });
+
+  if (points.length > 0 && typeof L !== "undefined") {
+    const mapCard = document.getElementById("mapCard");
+    mapCard.style.display = "block";
+    const map = L.map("itineraryMap").setView([points[0].lat, points[0].lon], 11);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+      maxZoom: 18,
+    }).addTo(map);
+
+    const bounds = [];
+    points.forEach((pt) => {
+      const marker = L.marker([pt.lat, pt.lon]).addTo(map);
+      marker.bindPopup(`<strong>${pt.label}</strong>`);
+      bounds.push([pt.lat, pt.lon]);
+    });
+
+    if (cityCoords.length > 1) {
+      const routeLatLngs = cityCoords.filter(c => c.lat && c.lon).map(c => [c.lat, c.lon]);
+      if (routeLatLngs.length > 1) {
+        L.polyline(routeLatLngs, { color: "#ea580c", weight: 3, dashArray: "6 6" }).addTo(map);
+      }
+    }
+
+    if (bounds.length > 1) {
+      map.fitBounds(bounds, { padding: [30, 30] });
+    }
+  }
+});
+</script>
+{% endblock %}

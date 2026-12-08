@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Internal Server Error (500) | AI Travel Agent{% endblock %}
+
+{% block content %}
+<div class="container" style="text-align: center; padding: var(--space-16) 0;">
+  <div style="font-size: 4rem; margin-bottom: var(--space-2);">⚠️</div>
+  <h1 style="font-size: var(--font-size-hero); color: var(--color-danger); margin-bottom: var(--space-2);">500</h1>
+  <h2>Temporary Travel Disruption</h2>
+  <p style="max-width: 480px; margin: var(--space-4) auto var(--space-8);">
+    Our servers encountered an unexpected error while processing your travel itinerary. Our team has been alerted.
+  </p>
+  <a href="{{ url_for('main.index') }}" class="btn btn-primary">
+    Return to Home
+  </a>
+</div>
+{% endblock %}
